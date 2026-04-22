@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Connecting to Personal Finance App…</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 500px; margin: 80px auto; text-align: center; color: #333; }
+    .spinner { font-size: 2em; margin: 20px 0; }
+    .ok   { color: #2E7D32; }
+    .err  { color: #C62828; }
+  </style>
+</head>
+<body>
+  <div class="spinner">🔄</div>
+  <h2 id="msg">Completing bank authorisation…</h2>
+  <p id="sub">Forwarding to the app on your computer, please wait.</p>
+
+  <script>
+    // Forward all query parameters (especially ?code=...) to the local consent server.
+    const params = window.location.search;   // e.g. "?code=abc123&state=xyz"
+    const localUrl = "http://localhost:7123/callback" + params;
+
+    fetch(localUrl, { mode: "no-cors" })
+      .then(() => {
+        document.getElementById("msg").textContent = "✅ Connected!";
+        document.getElementById("msg").className   = "ok";
+        document.getElementById("sub").textContent =
+          "You can close this tab and return to the Personal Finance App.";
+        document.querySelector(".spinner").textContent = "";
+      })
+      .catch(() => {
+        // fetch with no-cors always "succeeds" unless the server is unreachable.
+        // If we land here the local server wasn't running.
+        document.getElementById("msg").textContent = "⚠️ Could not reach the app";
+        document.getElementById("msg").className   = "err";
+        document.getElementById("sub").innerHTML =
+          "Make sure the Personal Finance App is open, then " +
+          "<a href='" + localUrl + "'>click here to retry</a>.";
+        document.querySelector(".spinner").textContent = "";
+      });
+  </script>
+</body>
+</html>
